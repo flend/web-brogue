@@ -100,6 +100,140 @@ External cleanup of those older processes is still required. Do not use a broad
 process-name kill command on a live host without first checking ownership and
 which games should be retained.
 
+Cycling the server for a new version
+--------------------------------
+For a deployment managed by Forever, run the following as the same Unix user
+that owns the existing Forever process. Paths, process names, and log filenames
+below are examples; use the values from your deployment. Leave MongoDB running.
+
+1. Update the checkout on the intended release branch:
+
+   ```bash
+   cd /path/to/web-brogue
+   git pull --ff-only
+   ```
+
+   Activate the project's required Node version using your usual setup. For
+   example, if you use nvm, run `nvm use` from the repository root. Check
+   `node --version` before continuing.
+
+2. Load the existing production environment into the shell that will start
+   Forever. Environment files are ordinary files: Forever does not automatically
+   load them. For example, if your trusted environment file is
+   `~/.config/web-brogue/environment` and contains Bash-compatible `NAME=value`
+   assignments:
+
+   ```bash
+   set -a
+   source "$HOME/.config/web-brogue/environment"
+   set +a
+   ```
+
+   `set -a` exports assignments made while sourcing the file, so the new process
+   inherits them. `set +a` disables automatic exporting afterward without clearing
+   those settings. Continue only if the file loaded successfully.
+
+   Preserve the existing `SESSION_SECRET` to retain login tokens and the existing
+   `MONGODB_URI` to connect to the correct production database. Also preserve any
+   `BROGUE_CPU_QUOTA_PERCENT` and systemd user environment settings used by the
+   CPU limiter. An unset `PORT` defaults to 8080. An unset `MONGODB_URI` defaults
+   to the local `brogue` database, which might not be your migrated production
+   database. Do not replace existing values with example settings.
+
+   Check presence without printing secret values:
+
+   ```bash
+   for name in SESSION_SECRET MONGODB_URI PORT BROGUE_CPU_QUOTA_PERCENT; do
+     if [[ -n "${!name}" ]]; then
+       printf '%s is set\n' "$name"
+     else
+       printf '%s is unset\n' "$name"
+     fi
+   done
+   ```
+
+   Resolve any unexpected missing settings before stopping the old server.
+
+3. Identify and stop only the web-brogue entry. For example, if its UID is
+   `web-brogue`:
+
+   ```bash
+   cd /path/to/web-brogue/server
+   forever list
+   forever stop web-brogue
+   ```
+
+   If dependency manifests changed with the update, run `npm ci --omit=dev`
+   from `server` before starting the new process.
+
+4. Optionally clean up old native game processes before restarting Node. Detached
+   games can survive a server restart, but the new Node process cannot recover
+   ownership of their child-process handles for termination. First review matching
+   processes and ownership, for example:
+
+   ```bash
+   ps -u "$(id -un)" -o pid,etimes,comm,args | grep -i '[b]rogue'
+   ```
+
+   `etimes` is the process age in seconds. On Linux with psmisc's `killall`, the
+   historical cleanup command, restricted to the current Unix user, is:
+
+   ```bash
+   killall -u "$(id -un)" --older-than 1M -r '.*brogue.*'
+   ```
+
+   This sends SIGTERM to matching processes started more than one month ago.
+   It measures process age, not inactivity, and can end an old game that someone
+   still plays. Skip cleanup for games you want to preserve, or use `kill -TERM`
+   with individually reviewed PIDs instead. This cleanup is optional; do not use
+   `forever stopall` or an unrestricted process kill as part of a routine release.
+
+5. Start a fresh Forever process from `server`, in the same shell where you loaded
+   the environment. For example:
+
+   ```bash
+   forever start --uid web-brogue \
+     -c "$(command -v node)" \
+     --killSignal=SIGTERM \
+     -a \
+     -l "$HOME/.forever/web-brogue.log" \
+     -o "$HOME/.forever/web-brogue-out.log" \
+     -e "$HOME/.forever/web-brogue-error.log" \
+     server.js
+   ```
+
+   The explicit Node path uses the version selected in this shell. SIGTERM lets
+   the server close its HTTP, socket, and database connections on subsequent
+   stops. A fresh start inherits this shell's exported settings.
+
+6. Verify the new process and check its logs:
+
+   ```bash
+   forever list
+   tail -n 30 "$HOME/.forever/web-brogue-out.log"
+   tail -n 30 "$HOME/.forever/web-brogue-error.log"
+   curl -I "http://127.0.0.1:${PORT:-8080}/"
+   ```
+
+   Expect a fresh uptime and a new `Server listening on port ...` message, with
+   no startup errors. Refresh the website, test login, start a game on the new
+   version, and confirm any previous versions retained for the transition are
+   still selectable. If the host uses reboot automation, ensure it loads the
+   same environment and Node version too.
+
+7. If appropriate, announce the release using the news utility. From `server`,
+   in a shell with the same production `MONGODB_URI` exported, for example:
+
+   ```bash
+   node ../scripts/news/news.js save 'The new Brogue release is now available. Previous versions remain available during the transition.'
+   node ../scripts/news/news.js list all
+   ```
+
+   Replace the example story with the actual versions and transition details.
+   `save` writes a dated news entry to the configured database; `list all` checks
+   the entries afterward. If the utility's dependencies are missing or changed,
+   run `npm ci` in `scripts/news` first.
+
 Per-game CPU limit
 ----------------------------
 On Ubuntu 24.04, set `BROGUE_CPU_QUOTA_PERCENT=20` in the environment used to
