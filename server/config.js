@@ -15,6 +15,14 @@ var config = {
             supportsDownloads: true, //Replays should work with desktop version
             maxSeed: 4294967295n
         },
+        "BROGUECEV160": {
+            binaryPath: "binaries/brogue-ce160",
+            version: "1.16",
+            versionGroup: "1.16.x",
+            modernCmdLine: true,    //Uses v1.8.x+ standard command line
+            supportsDownloads: true, //Replays should work with desktop version
+            maxSeed: 9223372036854775807n
+        },
         "BROGUECEV151": {
             binaryPath: "binaries/brogue-ce151",
             version: "1.15.1",
@@ -177,6 +185,15 @@ var config = {
             supportsDownloads: true, //Replays should work with desktop version
             maxSeed: 9223372036854775807n
         },
+        "RAPIDBROGUEV180": {
+            binaryPath: "binaries/brogue-ce160",
+            version: "1.8.0",
+            versionGroup: "1.8.x",
+            modernCmdLine: true,    //Uses v1.8.x+ standard command line
+            customCmdLine: ["--variant", "rapid_brogue"],
+            supportsDownloads: true, //Replays should work with desktop version
+            maxSeed: 9223372036854775807n
+        },
         "RAPIDBROGUEV171": {
             binaryPath: "binaries/brogue-ce151",
             version: "1.7.1",
@@ -203,6 +220,15 @@ var config = {
             supportsDownloads: true, //Replays should work with desktop version
             maxSeed: 9223372036854775807n
         },
+        "BULLETBROGUEV130": {
+            binaryPath: "binaries/brogue-ce160",
+            version: "1.3.0",
+            versionGroup: "1.3.x",
+            modernCmdLine: true,    //Uses v1.8.x+ standard command line
+            customCmdLine: ["--variant", "bullet_brogue"],
+            supportsDownloads: true, //Replays should work with desktop version
+            maxSeed: 9223372036854775807n
+        },
         "BULLETBROGUEV121": {
             binaryPath: "binaries/brogue-ce151",
             version: "1.2.1",
@@ -213,7 +239,7 @@ var config = {
             maxSeed: 9223372036854775807n
         }
     },
-    defaultBrogueVariant: "BROGUECEV18",
+    defaultBrogueVariant: "BROGUECEV160",
     gameLifecycle: {
         cpuQuotaPercent: process.env.BROGUE_CPU_QUOTA_PERCENT === undefined ? null : Number(process.env.BROGUE_CPU_QUOTA_PERCENT),
         idleTimeoutMs: 14 * 24 * 60 * 60 * 1000,

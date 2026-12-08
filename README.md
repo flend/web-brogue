@@ -48,6 +48,7 @@ The lineage of each brogue version and build instructions is given below. You sh
 * Brogue CE (1.9): Clone `https://github.com/flend/BrogueCE` and checkout branch `tracking/web-brogue-v193`. `make bin/brogue` then copy binary to `binaries/brogue-ce19-c813284` (or similar filename)
 * Brogue CE (1.10): Clone `https://github.com/flend/BrogueCE` and checkout branch `tracking/web-brogue-v110`. `make bin/brogue` then copy binary to `binaries/brogue-ce110` (or similar filename)
 * Brogue CE (1.11+): Clone `https://github.com/flend/BrogueCE` and checkout branch `tracking/web-brogue-v1XX`. `make bin/brogue` then copy binary to `binaries/brogue-ce111` (or similar filename). This binary also includes RapidBrogue from v1.5+
+* Brogue CE (1.16): Build `tracking/web-brogue-v116` from `flend/BrogueCE` with `make -j4` and copy `bin/brogue` to `binaries/brogue-ce160`. This one binary also supplies Rapid Brogue 1.8.0 and Bullet Brogue 1.3.0 through `--variant`. Keep the binary unstripped: its `-g` symbols are used to diagnose server core dumps.
 * Rapid Brogue (v1.4 and earlier): Clone `https://github.com/flend/rapidbrogue` and checkout branch `tracking/rapid-brogue-vXXX`. `make bin/brogue` then copy binary to `binaries/rapid-brogue-vXXX` (or similar filename)
 
 Starting the Server
@@ -142,3 +143,16 @@ From `server`, set `MIGRATION_MONGODB_URI` to a new empty database and run
 `--check-only` to import and validate it. Current MongoDB Database Tools must be
 installed. See [the migration instructions](doc/database-migration.md) for setup,
 reports, and final cutover. The script never overwrites an existing database.
+
+### Brogue CE 1.16 transition
+
+CE 1.16 is the client and server default. Rapid Brogue 1.8.0 and Bullet Brogue
+1.3.0 are the highlighted variant choices. The previous CE 1.15.1, Rapid 1.7.1,
+and Bullet 1.2.1 entries remain selectable during the transition period.
+After a few weeks, they can be hidden from new-game selection by setting
+`disabled: true` in `client/variantLookup.js`. Keep their server registrations,
+binaries, and client lookup entries for existing games, recordings, and scores.
+
+Run `cd server && npx mocha --no-config test/variant-release-test.js` to check
+that the menu, server registrations, and binary versions agree without starting
+a database. The regular `npm test` suite also includes these checks.

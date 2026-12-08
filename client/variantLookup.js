@@ -7,6 +7,15 @@ define([
     //Includes all historical variants, so the API response can be prettified
     var VariantLookup = {
         variants: {
+            "BROGUECEV160": {
+                code: "BROGUECEV160",
+                display: "BrogueCE 1.16",
+                consoleColumns: 100,
+                consoleRows: 34,
+                remapGlyphs: true,
+                tiles: true,
+                default: true
+            },
             "BROGUECEV151": {
                 code: "BROGUECEV151",
                 display: "BrogueCE 1.15.1",
@@ -14,7 +23,7 @@ define([
                 consoleRows: 34,
                 remapGlyphs: true,
                 tiles: true,
-                default: true
+                default: false
             },
             "BROGUECEV140": {
                 code: "BROGUECEV140",
@@ -100,6 +109,15 @@ define([
                 consoleRows: 34,
                 disabled: true
             },
+            "BULLETBROGUEV130": {
+                code: "BULLETBROGUEV130",
+                display: "Bullet Brogue v1.3.0",
+                consoleColumns: 100,
+                consoleRows: 34,
+                remapGlyphs: true,
+                tiles: true,
+                highlight: true
+            },
             "BULLETBROGUEV121": {
                 code: "BULLETBROGUEV121",
                 display: "Bullet Brogue v1.2.1",
@@ -107,7 +125,7 @@ define([
                 consoleRows: 34,
                 remapGlyphs: true,
                 tiles: true,
-                highlight: true
+                highlight: false
             },
             "BULLETBROGUEV110": {
                 code: "BULLETBROGUEV110",
@@ -128,6 +146,15 @@ define([
                 tiles: true,
                 disabled: true
             },
+            "RAPIDBROGUEV180": {
+                code: "RAPIDBROGUEV180",
+                display: "Rapid Brogue v1.8.0",
+                consoleColumns: 100,
+                consoleRows: 34,
+                remapGlyphs: true,
+                tiles: true,
+                highlight: true
+            },
             "RAPIDBROGUEV171": {
                 code: "RAPIDBROGUEV171",
                 display: "Rapid Brogue v1.7.1",
@@ -135,7 +162,7 @@ define([
                 consoleRows: 34,
                 remapGlyphs: true,
                 tiles: true,
-                highlight: true
+                highlight: false
             },
             "RAPIDBROGUEV160": {
                 code: "RAPIDBROGUEV160",
